@@ -214,7 +214,7 @@ export const CATEGORIES = [
     ],
     buildUrl(area, content, { local = false } = {}) {
       const root = local ? this.local : this.base;
-      return `${root}index.html?region=${encodeURIComponent(area)}&content=${encodeURIComponent(content)}&v=pref570`;
+      return `${root}index.html?region=${encodeURIComponent(area)}&content=${encodeURIComponent(content)}&v=pref571`;
     }
   },
   {
