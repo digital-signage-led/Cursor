@@ -124,11 +124,11 @@ function renderSideArea() {
   const area = currentArea();
   const groups = areasByRegion(areasFor(category, content.id));
   $("side-area").innerHTML = groups.map((group) => `
-    <div class="side-area-group">
-      <div class="side-area-label">${group.name}</div>
-      <div class="side-area-links">
+    <div class="area-row">
+      <div class="area-region">${group.name}</div>
+      <div class="area-links">
         ${group.areas.map((item) => `
-          <button type="button" class="side-chip${item.slug === area.slug ? " is-active" : ""}" data-area="${item.slug}">${item.name}</button>
+          <button type="button" class="area-link${item.slug === area.slug ? " is-active" : ""}" data-area="${item.slug}">${item.name}</button>
         `).join("")}
       </div>
     </div>
@@ -139,7 +139,7 @@ function renderPlaceBoard() {
   const places = placesForCurrent();
   const selected = currentPlace();
   $("place-board").innerHTML = places.map((item) => `
-    <button type="button" class="place-chip${item.id === selected?.id ? " is-active" : ""}" data-place="${item.id}">${item.label}</button>
+    <button type="button" class="place-link${item.id === selected?.id ? " is-active" : ""}" data-place="${item.id}">${item.label}</button>
   `).join("");
 }
 
