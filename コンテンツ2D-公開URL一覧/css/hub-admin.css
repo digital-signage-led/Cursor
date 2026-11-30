@@ -50,21 +50,6 @@ body.hub {
   min-width: 0;
 }
 
-.hub-logo {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background:
-    linear-gradient(135deg, #1a73e8 0 50%, transparent 50%),
-    linear-gradient(225deg, #34a853 0 50%, transparent 50%),
-    linear-gradient(45deg, #fbbc04 0 50%, transparent 50%),
-    linear-gradient(315deg, #ea4335 0 50%, transparent 50%);
-  background-size: 50% 50%;
-  background-position: top left, top right, bottom left, bottom right;
-  background-repeat: no-repeat;
-  flex: 0 0 auto;
-}
-
 .hub-top h1 {
   margin: 0;
   font-size: 16px;
