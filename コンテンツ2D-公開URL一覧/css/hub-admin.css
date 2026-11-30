@@ -16,72 +16,32 @@
 
 html, body {
   margin: 0;
-  height: 100%;
+  min-height: 100%;
   background: var(--bg);
   color: var(--ink);
   font-family: "Noto Sans JP", "Google Sans", "Yu Gothic UI", sans-serif;
 }
 
 body.hub {
-  overflow: hidden;
-  height: 100vh;
+  overflow: auto;
 }
 
 .hub-app {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
-  grid-template-rows: 64px minmax(0, 1fr);
-  height: 100vh;
+  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-rows: 64px auto;
+  min-height: 100vh;
   background: var(--bg);
 }
 
 .hub-top {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 280px auto minmax(220px, 1fr) auto;
+  grid-template-columns: 240px minmax(280px, 1fr) auto;
   align-items: center;
   gap: 12px;
   padding: 0 16px 0 12px;
   background: var(--bg);
-  border-bottom: 1px solid transparent;
-}
-
-.hub-place {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  min-width: 0;
-}
-
-.hub-place-label {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.hub-place select {
-  min-width: 180px;
-  max-width: 260px;
-  height: 40px;
-  padding: 0 34px 0 12px;
-  border: 1px solid #5f6368;
-  border-radius: 8px;
-  color: #fff;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  appearance: none;
-  background-color: #0b1421;
-  background-image:
-    linear-gradient(45deg, transparent 50%, #fff 50%),
-    linear-gradient(135deg, #fff 50%, transparent 50%);
-  background-position:
-    calc(100% - 18px) calc(50% - 2px),
-    calc(100% - 12px) calc(50% - 2px);
-  background-size: 6px 6px, 6px 6px;
-  background-repeat: no-repeat;
 }
 
 .hub-brand {
@@ -175,27 +135,19 @@ a.btn-ghost:hover {
 
 .hub-side {
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-  gap: 10px;
+  align-content: start;
+  gap: 12px;
   padding: 8px 12px 16px;
   background: var(--bg);
-  min-height: 0;
-  overflow: hidden;
 }
 
 .side-block {
   display: grid;
-  grid-template-rows: auto auto;
   gap: 2px;
-  min-height: 0;
 }
 
-.side-block-grow {
-  grid-template-rows: auto minmax(0, 1fr);
-  min-height: 0;
-}
-
-.side-title {
+.side-title,
+.chip-panel-title {
   padding: 6px 14px 2px;
   font-size: 12px;
   font-weight: 700;
@@ -204,9 +156,7 @@ a.btn-ghost:hover {
 
 .side-nav {
   display: grid;
-  align-content: start;
   gap: 2px;
-  padding-right: 2px;
 }
 
 .side-link {
@@ -231,49 +181,6 @@ a.btn-ghost:hover {
   background: var(--blue-soft);
   color: var(--blue-text);
   font-weight: 700;
-}
-
-.side-area {
-  overflow: auto;
-  min-height: 0;
-  padding: 4px 2px 0;
-}
-
-.side-area-group {
-  margin-bottom: 8px;
-}
-
-.side-area-label {
-  padding: 4px 14px;
-  font-size: 11px;
-  font-weight: 800;
-  color: var(--muted);
-}
-
-.side-area-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 0 8px;
-}
-
-.side-chip {
-  border: 0;
-  background: transparent;
-  color: var(--blue-text);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 999px;
-  cursor: pointer;
-}
-
-.side-chip:hover { background: var(--blue-soft); }
-
-.side-chip.is-active {
-  background: var(--blue);
-  color: #fff;
 }
 
 .side-meta {
@@ -304,12 +211,10 @@ a.btn-ghost:hover {
 
 .hub-main {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 12px;
+  grid-template-rows: auto auto auto minmax(420px, 1fr);
+  gap: 10px;
   min-width: 0;
-  min-height: 0;
   padding: 8px 16px 16px 8px;
-  overflow: hidden;
 }
 
 .main-head {
@@ -357,21 +262,73 @@ a.btn-ghost:hover {
   font-size: 12px;
 }
 
+.chip-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 10px 12px 12px;
+}
+
+.chip-panel-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 2px 0;
+}
+
+.side-area-group {
+  display: contents;
+}
+
+.side-area-label {
+  flex: 0 0 100%;
+  padding: 6px 2px 0;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.side-area-links {
+  display: contents;
+}
+
+.side-chip,
+.place-chip {
+  border: 0;
+  background: #f1f3f4;
+  color: var(--blue-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.side-chip:hover,
+.place-chip:hover { background: var(--blue-soft); }
+
+.side-chip.is-active,
+.place-chip.is-active {
+  background: #0b1421;
+  color: #fff;
+}
+
+.chip-panel-place .place-chip.is-active {
+  background: #0b1421;
+}
+
 .panel {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(360px, 1fr);
   gap: 10px;
-  min-height: 0;
+  min-height: 420px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 12px;
-  overflow: hidden;
-}
-
-.panel-preview {
-  grid-template-rows: auto minmax(0, 1fr);
 }
 
 .panel-title-row {
@@ -395,7 +352,7 @@ a.btn-ghost:hover {
 
 .preview-frame-wrap {
   position: relative;
-  min-height: 0;
+  min-height: 360px;
   height: 100%;
   overflow: hidden;
   border-radius: 12px;
@@ -430,10 +387,10 @@ a.btn-ghost:hover {
 
 @media (max-width: 1100px) {
   .hub-app {
-    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-columns: 1fr;
   }
   .hub-top {
-    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-columns: 1fr;
   }
-  .hub-top-actions { display: none; }
+  .hub-top-actions { justify-content: flex-start; flex-wrap: wrap; }
 }

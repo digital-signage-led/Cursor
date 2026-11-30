@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/hub-admin.css?v=20261201d">
+  <link rel="stylesheet" href="css/hub-admin.css?v=20261201e">
 </head>
 <body class="hub">
   <div class="hub-app">
@@ -16,10 +16,6 @@
         <span class="hub-logo" aria-hidden="true"></span>
         <h1>コンテンツ2D 統合管理</h1>
       </div>
-      <label class="hub-place">
-        <span class="hub-place-label">場所</span>
-        <select id="place-select"></select>
-      </label>
       <div class="hub-search">
         <span class="hub-search-label">公開URL</span>
         <code id="public-url"></code>
@@ -43,11 +39,6 @@
         <nav class="side-nav" id="content-nav"></nav>
       </div>
 
-      <div class="side-block side-block-grow">
-        <div class="side-title">地域</div>
-        <div class="side-area" id="side-area"></div>
-      </div>
-
       <div class="side-meta">
         <div class="side-meta-label">データ基盤</div>
         <div class="side-meta-value" id="jma-label">気象庁</div>
@@ -62,6 +53,16 @@
         <div class="main-crumb" id="area-crumb"></div>
       </div>
 
+      <section class="chip-panel" aria-label="地域">
+        <div class="chip-panel-title">地域</div>
+        <div class="chip-panel-body" id="side-area"></div>
+      </section>
+
+      <section class="chip-panel chip-panel-place" aria-label="場所">
+        <div class="chip-panel-title">場所（最終）</div>
+        <div class="chip-panel-body" id="place-board"></div>
+      </section>
+
       <section class="panel panel-preview" aria-label="プレビュー">
         <div class="panel-title-row">
           <div class="panel-title">プレビュー</div>
@@ -74,6 +75,6 @@
     </main>
   </div>
   <div id="toast" hidden></div>
-  <script type="module" src="js/hub-admin.js?v=20261201d"></script>
+  <script type="module" src="js/hub-admin.js?v=20261201e"></script>
 </body>
 </html>

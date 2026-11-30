@@ -135,14 +135,12 @@ function renderSideArea() {
   `).join("");
 }
 
-function renderPlaceSelect() {
+function renderPlaceBoard() {
   const places = placesForCurrent();
   const selected = currentPlace();
-  const el = $("place-select");
-  el.innerHTML = places.map((item) => `
-    <option value="${item.id}" ${item.id === selected?.id ? "selected" : ""}>${item.label}</option>
+  $("place-board").innerHTML = places.map((item) => `
+    <button type="button" class="place-chip${item.id === selected?.id ? " is-active" : ""}" data-place="${item.id}">${item.label}</button>
   `).join("");
-  el.disabled = places.length <= 1 && currentCategory().id !== "amedas";
 }
 
 function renderCrumb() {
@@ -203,7 +201,7 @@ function renderAll() {
   renderCategoryNav();
   renderContentNav();
   renderSideArea();
-  renderPlaceSelect();
+  renderPlaceBoard();
   renderCrumb();
   renderNote();
   renderUrl();
@@ -271,8 +269,9 @@ $("side-area").addEventListener("click", (event) => {
   if (btn) selectArea(btn.dataset.area);
 });
 
-$("place-select").addEventListener("change", () => {
-  selectPlace($("place-select").value);
+$("place-board").addEventListener("click", (event) => {
+  const btn = event.target.closest("[data-place]");
+  if (btn) selectPlace(btn.dataset.place);
 });
 
 $("btn-copy-url").addEventListener("click", async () => {
