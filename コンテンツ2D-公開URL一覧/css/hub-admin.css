@@ -378,7 +378,10 @@ a.btn-ghost:hover {
 }
 
 .preview-frame-wrap.is-portrait {
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
   background: #0b1220;
 }
 
@@ -408,10 +411,8 @@ a.btn-ghost:hover {
 .preview-frame-wrap.is-portrait #preview-frame {
   position: relative;
   inset: auto;
-  width: auto;
-  height: calc(100% - 24px);
-  max-width: calc(100% - 24px);
-  aspect-ratio: 9 / 16;
+  width: min(240px, calc((100% - 24px) * 9 / 16));
+  height: min(calc(100% - 24px), calc(min(240px, calc((100% - 24px) * 9 / 16)) * 16 / 9));
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
