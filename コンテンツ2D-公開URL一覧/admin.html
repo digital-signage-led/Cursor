@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/hub-admin.css?v=20261201b">
+  <link rel="stylesheet" href="css/hub-admin.css?v=20261201c">
 </head>
 <body class="hub">
   <div class="hub-app">
@@ -28,52 +28,48 @@
       </div>
     </header>
 
-    <aside class="hub-side" aria-label="カテゴリ">
-      <div class="side-title">カテゴリ</div>
-      <nav class="side-nav" id="category-nav"></nav>
+    <aside class="hub-side" aria-label="選択メニュー">
+      <div class="side-block">
+        <div class="side-title">カテゴリ</div>
+        <nav class="side-nav" id="category-nav"></nav>
+      </div>
+
+      <div class="side-block">
+        <div class="side-title">コンテンツ</div>
+        <nav class="side-nav" id="content-nav"></nav>
+      </div>
+
+      <div class="side-block side-block-grow">
+        <div class="side-title">地域</div>
+        <div class="side-area" id="side-area"></div>
+      </div>
+
       <div class="side-meta">
         <div class="side-meta-label">データ基盤</div>
         <div class="side-meta-value" id="jma-label">気象庁</div>
-        <p class="side-note">公開URLは各プロジェクトの本番パスのままです。</p>
+        <p class="side-note">公開URLは各プロジェクトの本番パスのまま（変更しません）</p>
+        <p class="side-note">プレビュー: 本番 GitHub Pages を表示</p>
       </div>
     </aside>
 
     <main class="hub-main">
       <div class="main-head">
         <h2 id="main-title">観測情報（アメダス）</h2>
-        <div class="main-filters">
-          <label class="filter">コンテンツ
-            <select id="content-select"></select>
-          </label>
-          <label class="filter">地域
-            <select id="area-select"></select>
-          </label>
-          <select id="category-select" hidden></select>
-        </div>
+        <div class="main-crumb" id="area-crumb"></div>
       </div>
 
-      <div class="main-crumb" id="area-crumb"></div>
-
-      <div class="main-grid">
-        <section class="panel panel-areas" aria-label="地域選択">
-          <div class="panel-title">地域・コンテンツ</div>
-          <div class="area-board" id="area-board"></div>
-          <div class="place-board">
-            <div class="place-label">選択内容</div>
-            <div class="place-note" id="place-note"></div>
-          </div>
-        </section>
-
-        <section class="panel panel-preview" aria-label="プレビュー">
+      <section class="panel panel-preview" aria-label="プレビュー">
+        <div class="panel-title-row">
           <div class="panel-title">プレビュー</div>
-          <div class="preview-frame-wrap">
-            <iframe id="preview-frame" title="サイネージプレビュー" loading="lazy"></iframe>
-          </div>
-        </section>
-      </div>
+          <div class="place-note" id="place-note"></div>
+        </div>
+        <div class="preview-frame-wrap">
+          <iframe id="preview-frame" title="サイネージプレビュー" loading="lazy"></iframe>
+        </div>
+      </section>
     </main>
   </div>
   <div id="toast" hidden></div>
-  <script type="module" src="js/hub-admin.js?v=20261201b"></script>
+  <script type="module" src="js/hub-admin.js?v=20261201c"></script>
 </body>
 </html>
