@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>コンテンツ2D 公開URL一覧（6カテゴリ）</title>
+  <style>
+    body { font-family: "Yu Gothic UI", "Noto Sans JP", sans-serif; margin: 24px; color: #222; background: #fff; line-height: 1.5; }
+    h1 { font-size: 22px; font-weight: 800; margin: 0 0 8px; }
+    h2 { font-size: 17px; font-weight: 800; margin: 28px 0 10px; border-left: 4px solid #0a2f7a; padding-left: 8px; }
+    p { margin: 0 0 12px; color: #444; font-size: 14px; }
+    .warn { margin: 0 0 18px; padding: 10px 12px; background: #fff4d6; border: 1px solid #e0c36a; font-weight: 700; }
+    .ok { margin: 0 0 18px; padding: 10px 12px; background: #eaf7ea; border: 1px solid #9ccc9c; }
+    table { border-collapse: collapse; width: 100%; max-width: 1400px; margin: 0 0 8px; }
+    th, td { border: 1px solid #c5c5c5; padding: 8px 10px; text-align: left; font-size: 13px; vertical-align: top; }
+    th { background: #0a2f7a; color: #fff; white-space: nowrap; }
+    .meta td:first-child { width: 150px; font-weight: 700; background: #f3f7ff; }
+    .sample td:nth-child(1), .sample td:nth-child(2) { white-space: nowrap; }
+    a { color: #1a73e8; word-break: break-all; }
+    code { font-size: 12px; background: #f3f3f3; padding: 1px 4px; border-radius: 3px; }
+    ul { margin: 6px 0 0; padding-left: 1.2em; }
+  </style>
+</head>
+<body>
+  <h1>コンテンツ2D 公開URL一覧（6カテゴリ）</h1>
+  <p>天気予報・アメダス・雨雲・キキクル・WBGT・防災情報の本番ベースURLと、詳細一覧への入口です。</p>
+  <p class="ok"><strong>統合管理画面:</strong> <a href="./admin.html">admin.html</a>（気象庁ベースの地域選択で、6カテゴリを切り替えてプレビュー／URLコピー）</p>
+  <p class="warn">公開URL凍結：各プロジェクトのパス・クエリは運用中のため変更しません。コード本体のフォルダ統合・リネームもしません。</p>
+  <p class="ok">このフォルダは<strong>案内＋統合管理</strong>です。既存6プロジェクトの本体フォルダはそのまま維持します。</p>
+
+  <h2>1. カテゴリ一覧（本番ベース）</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>用途</th>
+        <th>ローカルフォルダ</th>
+        <th>本番ベースURL</th>
+        <th>主要クエリ</th>
+        <th>件数目安</th>
+        <th>詳細一覧</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>気温・降水量・風</td>
+        <td><code>アメダス-コンテンツ2D</code></td>
+        <td><a href="https://digital-signage-led.github.io/led-amedas-signage/">https://digital-signage-led.github.io/led-amedas-signage/</a></td>
+        <td><code>prefecture</code> / <code>content</code> / <code>point</code> / <code>city</code></td>
+        <td>144（全国+47県×3）</td>
+        <td>管理画面で発行<br><a href="https://digital-signage-led.github.io/led-amedas-signage/admin.html">admin.html</a></td>
+      </tr>
+      <tr>
+        <td>今日・明日・週間の天気／降水</td>
+        <td><code>天気予報-コンテンツ2D</code></td>
+        <td><a href="https://digital-signage-led.github.io/led-weather-signage/">https://digital-signage-led.github.io/led-weather-signage/</a></td>
+        <td><code>region</code> / <code>content</code>（縦は <code>orient=portrait</code>）</td>
+        <td>横60＋縦版</td>
+        <td>
+          <a href="../天気予報-コンテンツ2D/公開URL一覧-横.html">横一覧</a> /
+          <a href="../天気予報-コンテンツ2D/公開URL一覧-縦.html">縦一覧</a>
+        </td>
+      </tr>
+      <tr>
+        <td>雨雲レーダー</td>
+        <td><code>雨、レーダー-コンテンツ2D</code></td>
+        <td><a href="https://digital-signage-led.github.io/led-rain-radar-signage/">https://digital-signage-led.github.io/led-rain-radar-signage/</a></td>
+        <td><code>prefecture</code> / <code>content=rain</code></td>
+        <td>48（全国+47）</td>
+        <td><a href="../雨、レーダー-コンテンツ2D/公開URL一覧.html">公開URL一覧.html</a></td>
+      </tr>
+      <tr>
+        <td>キキクル（危険度）</td>
+        <td><code>キキクル-コンテンツ2D</code></td>
+        <td><a href="https://digital-signage-led.github.io/Cursor/キキクル-コンテンツ2D/">https://digital-signage-led.github.io/Cursor/キキクル-コンテンツ2D/</a></td>
+        <td><code>pref</code></td>
+        <td>47</td>
+        <td><a href="../キキクル-コンテンツ2D/公開URL一覧.html">公開URL一覧.html</a></td>
+      </tr>
+      <tr>
+        <td>暑さ指数（WBGT）／大雨</td>
+        <td><code>wbgt_2D_project</code></td>
+        <td><a href="https://digital-signage-led.github.io/Cursor/wbgt_2D_project/">https://digital-signage-led.github.io/Cursor/wbgt_2D_project/</a></td>
+        <td><code>site_id</code> ほか</td>
+        <td>47</td>
+        <td>
+          <a href="../wbgt_2D_project/公開URL一覧.html">公開URL一覧.html</a> /
+          <a href="https://digital-signage-led.github.io/Cursor/wbgt_2D_project/setup.html">setup.html</a>
+        </td>
+      </tr>
+      <tr>
+        <td>気象警報・早期注意・台風・雷／竜巻ナウキャスト</td>
+        <td><code>防災情報-コンテンツ2D</code></td>
+        <td><a href="https://digital-signage-led.github.io/led-disaster-signage/">https://digital-signage-led.github.io/led-disaster-signage/</a></td>
+        <td><code>prefecture</code> / <code>content</code></td>
+        <td>189（47×4＋台風全国1）</td>
+        <td>
+          <a href="../防災情報-コンテンツ2D/urls.html">urls.html</a> /
+          <a href="https://digital-signage-led.github.io/led-disaster-signage/admin.html">admin.html</a>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2. 代表サンプル（東京／大阪／全国）</h2>
+  <table class="sample">
+    <thead>
+      <tr><th>カテゴリ</th><th>内容</th><th>公開URL</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td rowspan="3">アメダス</td>
+        <td>気温（東京）</td>
+        <td><a href="https://digital-signage-led.github.io/led-amedas-signage/?prefecture=tokyo&amp;content=amedas_temp">https://digital-signage-led.github.io/led-amedas-signage/?prefecture=tokyo&amp;content=amedas_temp</a></td>
+      </tr>
+      <tr>
+        <td>降水量（大阪）</td>
+        <td><a href="https://digital-signage-led.github.io/led-amedas-signage/?prefecture=osaka&amp;content=amedas_precip">https://digital-signage-led.github.io/led-amedas-signage/?prefecture=osaka&amp;content=amedas_precip</a></td>
+      </tr>
+      <tr>
+        <td>風（全国）</td>
+        <td><a href="https://digital-signage-led.github.io/led-amedas-signage/?prefecture=japan&amp;content=amedas_wind">https://digital-signage-led.github.io/led-amedas-signage/?prefecture=japan&amp;content=amedas_wind</a></td>
+      </tr>
+
+      <tr>
+        <td rowspan="3">天気予報</td>
+        <td>明日の天気（全国）</td>
+        <td><a href="https://digital-signage-led.github.io/led-weather-signage/index.html?region=national&amp;content=tomorrow_weather&amp;v=pref560">https://digital-signage-led.github.io/led-weather-signage/index.html?region=national&amp;content=tomorrow_weather&amp;v=pref560</a></td>
+      </tr>
+      <tr>
+        <td>週間降水確率（関東）</td>
+        <td><a href="https://digital-signage-led.github.io/led-weather-signage/index.html?region=kanto&amp;content=weekly_precip&amp;v=pref560">https://digital-signage-led.github.io/led-weather-signage/index.html?region=kanto&amp;content=weekly_precip&amp;v=pref560</a></td>
+      </tr>
+      <tr>
+        <td>今日の天気（近畿）</td>
+        <td><a href="https://digital-signage-led.github.io/led-weather-signage/index.html?region=kinki&amp;content=today_weather&amp;v=pref560">https://digital-signage-led.github.io/led-weather-signage/index.html?region=kinki&amp;content=today_weather&amp;v=pref560</a></td>
+      </tr>
+
+      <tr>
+        <td rowspan="2">雨雲レーダー</td>
+        <td>東京</td>
+        <td><a href="https://digital-signage-led.github.io/led-rain-radar-signage/?prefecture=tokyo&amp;content=rain">https://digital-signage-led.github.io/led-rain-radar-signage/?prefecture=tokyo&amp;content=rain</a></td>
+      </tr>
+      <tr>
+        <td>全国</td>
+        <td><a href="https://digital-signage-led.github.io/led-rain-radar-signage/?prefecture=japan&amp;content=rain">https://digital-signage-led.github.io/led-rain-radar-signage/?prefecture=japan&amp;content=rain</a></td>
+      </tr>
+
+      <tr>
+        <td rowspan="2">キキクル</td>
+        <td>東京</td>
+        <td><a href="https://digital-signage-led.github.io/Cursor/キキクル-コンテンツ2D/?pref=tokyo">https://digital-signage-led.github.io/Cursor/キキクル-コンテンツ2D/?pref=tokyo</a></td>
+      </tr>
+      <tr>
+        <td>大阪</td>
+        <td><a href="https://digital-signage-led.github.io/Cursor/キキクル-コンテンツ2D/?pref=osaka">https://digital-signage-led.github.io/Cursor/キキクル-コンテンツ2D/?pref=osaka</a></td>
+      </tr>
+
+      <tr>
+        <td rowspan="2">WBGT</td>
+        <td>東京</td>
+        <td><a href="https://digital-signage-led.github.io/Cursor/wbgt_2D_project/index.html?site_id=tokyo&amp;pitch=P3.47&amp;inch=100&amp;fit=0&amp;viewport=0&amp;embed=1&amp;v=132">https://digital-signage-led.github.io/Cursor/wbgt_2D_project/index.html?site_id=tokyo&amp;pitch=P3.47&amp;inch=100&amp;fit=0&amp;viewport=0&amp;embed=1&amp;v=132</a></td>
+      </tr>
+      <tr>
+        <td>大阪</td>
+        <td><a href="https://digital-signage-led.github.io/Cursor/wbgt_2D_project/index.html?site_id=osaka&amp;pitch=P3.47&amp;inch=100&amp;fit=0&amp;viewport=0&amp;embed=1&amp;v=132">https://digital-signage-led.github.io/Cursor/wbgt_2D_project/index.html?site_id=osaka&amp;pitch=P3.47&amp;inch=100&amp;fit=0&amp;viewport=0&amp;embed=1&amp;v=132</a></td>
+      </tr>
+
+      <tr>
+        <td rowspan="5">防災情報</td>
+        <td>気象警報・注意報（東京）</td>
+        <td><a href="https://digital-signage-led.github.io/led-disaster-signage/?prefecture=tokyo&amp;content=weather_warning">https://digital-signage-led.github.io/led-disaster-signage/?prefecture=tokyo&amp;content=weather_warning</a></td>
+      </tr>
+      <tr>
+        <td>早期注意情報（東京）</td>
+        <td><a href="https://digital-signage-led.github.io/led-disaster-signage/?prefecture=tokyo&amp;content=early_warning">https://digital-signage-led.github.io/led-disaster-signage/?prefecture=tokyo&amp;content=early_warning</a></td>
+      </tr>
+      <tr>
+        <td>台風情報（全国）</td>
+        <td><a href="https://digital-signage-led.github.io/led-disaster-signage/?prefecture=national&amp;content=typhoon">https://digital-signage-led.github.io/led-disaster-signage/?prefecture=national&amp;content=typhoon</a></td>
+      </tr>
+      <tr>
+        <td>雷ナウキャスト（大阪）</td>
+        <td><a href="https://digital-signage-led.github.io/led-disaster-signage/?prefecture=osaka&amp;content=lightning_nowcast">https://digital-signage-led.github.io/led-disaster-signage/?prefecture=osaka&amp;content=lightning_nowcast</a></td>
+      </tr>
+      <tr>
+        <td>竜巻発生確度ナウキャスト（大阪）</td>
+        <td><a href="https://digital-signage-led.github.io/led-disaster-signage/?prefecture=osaka&amp;content=tornado_nowcast">https://digital-signage-led.github.io/led-disaster-signage/?prefecture=osaka&amp;content=tornado_nowcast</a></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3. フォルダをまとめるべきか？</h2>
+  <table>
+    <tr class="meta"><td>結論</td><td><strong>コード本体はまとめない</strong>（公開URLが壊れる）。案内用の一覧フォルダだけ作るのはOK。</td></tr>
+    <tr class="meta"><td>やること</td><td>
+      <ul>
+        <li>既存6フォルダはそのまま維持</li>
+        <li>この <code>コンテンツ2D-公開URL一覧</code> をブックマーク／共有用の入口にする</li>
+        <li>全都道府県の全件は、各プロジェクト既存の「公開URL一覧」から取る</li>
+      </ul>
+    </td></tr>
+    <tr class="meta"><td>やらないこと</td><td>6プロジェクトを1フォルダへ物理統合・リネーム・入口パス変更</td></tr>
+  </table>
+</body>
+</html>

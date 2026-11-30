@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>天気予報 | デジタルサイネージ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --ink: #1d1d1f;
+      --muted: #6e6e73;
+      --soft: #f2f2f7;
+      --danger: #ff3b30;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 16px 40px rgba(0, 0, 0, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", sans-serif;
+      font-feature-settings: "tnum" 1;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    body {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    .board {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto auto;
+      gap: 2.6vh;
+      padding: 4.4vh 5vw 3.2vh;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 0 8px;
+    }
+
+    .place {
+      margin: 0;
+      font-size: clamp(32px, 3.6vw, 52px);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+    }
+
+    .date {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: clamp(18px, 1.8vw, 26px);
+      font-weight: 500;
+    }
+
+    .source {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(14px, 1.3vw, 18px);
+      font-weight: 500;
+      text-align: right;
+      line-height: 1.5;
+    }
+
+    .hero {
+      background: var(--surface);
+      border-radius: 36px;
+      box-shadow: var(--shadow);
+      min-height: 0;
+      padding: 3.2vh 4.2vw;
+      display: grid;
+      grid-template-columns: minmax(220px, 0.9fr) 1.15fr;
+      gap: 4vw;
+      align-items: center;
+    }
+
+    .icon-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .icon-wrap {
+      width: min(42vh, 28vw, 360px);
+      height: min(42vh, 28vw, 360px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .icon-fallback {
+      display: none;
+      width: 100%;
+      height: 100%;
+      border-radius: 36px;
+      background: var(--soft);
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      font-size: clamp(28px, 3vw, 42px);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .copy {
+      min-width: 0;
+    }
+
+    .weather-label {
+      margin: 0;
+      font-size: clamp(40px, 5.4vw, 84px);
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      line-height: 1.12;
+    }
+
+    .temps {
+      margin: 2.2vh 0 0;
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 20px 32px;
+    }
+
+    .temps.is-empty { display: none; }
+
+    .temp-main {
+      font-size: clamp(64px, 8vw, 120px);
+      font-weight: 700;
+      letter-spacing: -0.06em;
+      line-height: 0.92;
+    }
+
+    .temp-main span,
+    .range span {
+      font-size: 0.4em;
+      font-weight: 600;
+      margin-left: 2px;
+    }
+
+    .range {
+      color: var(--muted);
+      font-size: clamp(24px, 2.4vw, 36px);
+      font-weight: 600;
+    }
+
+    .meta {
+      margin: 2.8vh 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 36px;
+      color: var(--muted);
+      font-size: clamp(18px, 1.8vw, 26px);
+      font-weight: 500;
+    }
+
+    .meta b {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .days {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .day {
+      background: var(--surface);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      min-height: 14vh;
+      padding: 2.4vh 2.4vw;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 22px;
+      align-items: center;
+    }
+
+    .day img,
+    .day-fallback {
+      width: clamp(64px, 8vh, 92px);
+      height: clamp(64px, 8vh, 92px);
+    }
+
+    .day img { object-fit: contain; }
+
+    .day-fallback {
+      display: none;
+      border-radius: 20px;
+      background: var(--soft);
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .day h2 {
+      margin: 0;
+      font-size: clamp(16px, 1.5vw, 20px);
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .day p {
+      margin: 6px 0 0;
+      font-size: clamp(22px, 2.3vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+    }
+
+    .day .hi {
+      font-size: clamp(32px, 3.6vw, 48px);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      white-space: nowrap;
+    }
+
+    .banner {
+      display: none;
+      position: absolute;
+      left: 5vw;
+      right: 5vw;
+      top: 1.6vh;
+      background: #fff;
+      border-radius: 16px;
+      padding: 12px 20px;
+      color: var(--danger);
+      font-size: 15px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      z-index: 2;
+    }
+
+    .banner.show { display: block; }
+
+    .ticker-wrap {
+      min-height: 0;
+    }
+
+    .ticker-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 8px 10px;
+    }
+
+    .ticker-head h2 {
+      margin: 0;
+      font-size: clamp(14px, 1.4vw, 18px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .ticker-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(12px, 1.2vw, 15px);
+      font-weight: 500;
+    }
+
+    .ticker {
+      overflow: hidden;
+      background: var(--surface);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      height: clamp(88px, 16vh, 128px);
+      mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+    }
+
+    .ticker-track {
+      display: flex;
+      align-items: center;
+      width: max-content;
+      height: 100%;
+      animation: ticker-scroll 220s linear infinite;
+    }
+
+    .ticker-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+      padding: 0 22px 0 8px;
+    }
+
+    .ticker-item img {
+      width: clamp(52px, 9vh, 80px);
+      height: clamp(52px, 9vh, 80px);
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .ticker-code {
+      font-size: clamp(12px, 1.2vw, 15px);
+      font-weight: 600;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+    }
+
+    .ticker-label {
+      margin-top: 2px;
+      font-size: clamp(16px, 1.7vw, 22px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    @keyframes ticker-scroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ticker-track { animation: none; }
+    }
+
+    @media (max-width: 900px), (max-aspect-ratio: 4/5) {
+      html, body { overflow: auto; }
+      .board { height: auto; min-height: 100%; }
+      .hero, .day { grid-template-columns: 1fr; }
+      .icon-wrap {
+        width: min(34vh, 56vw, 260px);
+        height: min(34vh, 56vw, 260px);
+      }
+      header { flex-direction: column; align-items: flex-start; }
+      .source { text-align: left; }
+      .days { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="banner" id="banner" role="status"></div>
+
+  <main class="board">
+    <header>
+      <div>
+        <h1 class="place" id="place">大阪市</h1>
+        <p class="date" id="date">読み込み中</p>
+      </div>
+      <p class="source" id="source">気象庁<br>取得待ち</p>
+    </header>
+
+    <section class="hero" aria-live="polite">
+      <div class="icon-col">
+        <div class="icon-wrap">
+          <img id="today-icon" alt="" width="360" height="360">
+          <div class="icon-fallback" id="today-fallback">—</div>
+        </div>
+      </div>
+      <div class="copy">
+        <p class="weather-label" id="today-text">—</p>
+        <div class="temps" id="today-temps">
+          <div class="temp-main" id="today-max">--<span>°</span></div>
+          <div class="range" id="today-range">最低 --°</div>
+        </div>
+        <div class="meta">
+          <div>降水確率 <b id="today-pop">--%</b></div>
+          <div>風 <b id="today-wind">--</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="days">
+      <article class="day">
+        <img id="d1-icon" alt="">
+        <div class="day-fallback" id="d1-fallback">—</div>
+        <div>
+          <h2 id="d1-label">明日</h2>
+          <p id="d1-text">—</p>
+        </div>
+        <div class="hi" id="d1-temp">--°</div>
+      </article>
+      <article class="day">
+        <img id="d2-icon" alt="">
+        <div class="day-fallback" id="d2-fallback">—</div>
+        <div>
+          <h2 id="d2-label">明後日</h2>
+          <p id="d2-text">—</p>
+        </div>
+        <div class="hi" id="d2-temp">--°</div>
+      </article>
+    </section>
+
+    <section class="ticker-wrap" aria-label="気象庁天気コード一覧">
+      <div class="ticker-head">
+        <h2>気象庁 TELOPS</h2>
+        <p id="ticker-count">全118種 · 公式アイコンを左から順に表示</p>
+      </div>
+      <div class="ticker">
+        <div class="ticker-track" id="ticker-track"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /*
+     * 気象庁 天気予報（デジタルサイネージ）
+     * ----------------------------------------------------------
+     * データ:
+     *   https://www.jma.go.jp/bosai/forecast/data/forecast/{officeCode}.json
+     * アイコン:
+     *   https://www.jma.go.jp/bosai/forecast/img/{TELOPS3桁}.svg
+     *
+     * 地域の変え方
+     * 1. 下の CONFIG を書き換える
+     *    officeCode … 府県予報区（JSONのファイル名）
+     *      大阪府 270000 / 東京都 130000 / 神奈川県 140000
+     *      愛知県 230000 / 京都府 260000 / 兵庫県 280000
+     *      福岡県 400000 / 北海道・石狩空知後志 016000
+     *    一覧: https://www.jma.go.jp/bosai/common/const/area.json の offices
+     *
+     * 2. detailCode … 同じJSON内の細分区域（任意）
+     *    空なら weatherCodes を持つ先頭区域を使う。
+     *    大阪府全体なら 270000 のままでよい。
+     *
+     * 3. URLでも上書きできる
+     *    jma-forecast.html?office=130000&label=東京都
+     *
+     * Google Apps Script で公開する場合:
+     *   このHTMLを HtmlService.createHtmlOutputFromFile("jma-forecast")
+     *   で返せば、そのままWebアプリとしてデプロイできる。
+     */
+    const CONFIG = {
+      officeCode: "270000",
+      detailCode: "",
+      label: "大阪市",
+      refreshMs: 10 * 60 * 1000,
+      fetchTimeoutMs: 12000
+    };
+
+    const ICON_BASE = "https://www.jma.go.jp/bosai/forecast/img/";
+    const WEATHER_CODES = {
+      "100": "晴れ", "101": "晴時々曇", "102": "晴一時雨", "103": "晴時々雨",
+      "104": "晴一時雪", "105": "晴時々雪", "106": "晴一時雨か雪", "107": "晴時々雨か雪",
+      "108": "晴一時雨か雷雨", "110": "晴後時々曇", "111": "晴後曇", "112": "晴後一時雨",
+      "113": "晴後時々雨", "114": "晴後雨", "115": "晴後一時雪", "116": "晴後時々雪",
+      "117": "晴後雪", "118": "晴後雨か雪", "119": "晴後雨か雷雨", "120": "晴朝夕一時雨",
+      "121": "晴朝の内一時雨", "122": "晴夕方一時雨", "123": "晴山沿い雷雨", "124": "晴山沿い雪",
+      "125": "晴午後は雷雨", "126": "晴昼頃から雨", "127": "晴夕方から雨", "128": "晴夜半から雨",
+      "130": "朝の内霧後晴", "131": "晴明け方霧", "132": "晴夕方から曇", "140": "晴時々雨と雷",
+      "160": "晴一時雪か雨", "170": "晴時々雪か雨", "181": "晴後雪か雨",
+      "200": "曇り", "201": "曇時々晴", "202": "曇一時雨", "203": "曇時々雨",
+      "204": "曇一時雪", "205": "曇時々雪", "206": "曇一時雨か雪", "207": "曇時々雨か雪",
+      "208": "曇一時雨か雷雨", "209": "霧", "210": "曇後時々晴", "211": "曇後晴",
+      "212": "曇後一時雨", "213": "曇後時々雨", "214": "曇後雨", "215": "曇後一時雪",
+      "216": "曇後時々雪", "217": "曇後雪", "218": "曇後雨か雪", "219": "曇後雨か雷雨",
+      "220": "曇朝夕一時雨", "221": "曇朝の内一時雨", "222": "曇夕方一時雨", "223": "曇日中時々晴",
+      "224": "曇昼頃から雨", "225": "曇夕方から雨", "226": "曇夜半から雨", "228": "曇昼頃から雪",
+      "229": "曇夕方から雪", "230": "曇夜半から雪", "231": "曇海上海岸霧か糠雨",
+      "240": "曇時々雨と雷", "250": "曇時々雪と雷", "260": "曇一時雪か雨", "270": "曇時々雪か雨",
+      "281": "曇後雪か雨",
+      "300": "雨", "301": "雨時々晴", "302": "雨時々止む", "303": "雨時々雪",
+      "304": "雨か雪", "306": "大雨", "308": "雨で暴風を伴う", "309": "雨一時雪",
+      "311": "雨後晴", "313": "雨後曇", "314": "雨後時々雪", "315": "雨後雪",
+      "316": "雨か雪後晴", "317": "雨か雪後曇", "320": "朝の内雨後晴", "321": "朝の内雨後曇",
+      "322": "雨朝晩一時雪", "323": "雨昼頃から晴", "324": "雨夕方から晴", "325": "雨夜半から晴",
+      "326": "雨夕方から雪", "327": "雨夜半から雪", "328": "雨一時強く降る", "329": "雨一時みぞれ",
+      "340": "雪か雨", "350": "雨で雷を伴う", "361": "雪か雨後晴", "371": "雪か雨後曇",
+      "400": "雪", "401": "雪時々晴", "402": "雪時々止む", "403": "雪時々雨",
+      "405": "大雪", "406": "雪か雨", "407": "雪で暴風を伴う", "409": "雪一時雨",
+      "411": "雪後晴", "413": "雪後曇", "414": "雪後雨", "420": "朝の内雪後晴",
+      "421": "朝の内雪後曇", "422": "雪昼頃から晴", "423": "雪夕方から晴",
+      "425": "雪一時強く降る", "426": "雪後みぞれ", "427": "雪一時みぞれ", "450": "雪で雷を伴う"
+    };
+
+    const qs = new URLSearchParams(location.search);
+    const officeCode = (qs.get("office") || CONFIG.officeCode).replace(/\D/g, "") || "270000";
+    const detailCode = qs.get("detail") || CONFIG.detailCode;
+    const placeLabel = qs.get("label") || CONFIG.label;
+    const $ = (id) => document.getElementById(id);
+    let lastGood = null;
+
+    function jstParts(date) {
+      return Object.fromEntries(
+        new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Tokyo",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          weekday: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+          hourCycle: "h23"
+        }).formatToParts(date).map((p) => [p.type, p.value])
+      );
+    }
+
+    function ymd(isoOrDate) {
+      const d = isoOrDate instanceof Date ? isoOrDate : new Date(isoOrDate);
+      const p = jstParts(d);
+      return p.year + "-" + p.month + "-" + p.day;
+    }
+
+    function formatDateLabel(date) {
+      const p = jstParts(date);
+      const week = { Sun: "日", Mon: "月", Tue: "火", Wed: "水", Thu: "木", Fri: "金", Sat: "土" };
+      return Number(p.month) + "月" + Number(p.day) + "日（" + (week[p.weekday] || p.weekday) + "）";
+    }
+
+    function formatClock(date) {
+      const p = jstParts(date);
+      return p.hour + ":" + p.minute;
+    }
+
+    function numOrNull(v) {
+      if (v == null || v === "") return null;
+      const n = Number(v);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function padCode(code) {
+      const s = String(code == null ? "" : code).trim();
+      if (!/^\d{1,3}$/.test(s)) return "";
+      return s.padStart(3, "0");
+    }
+
+    function iconUrl(code) {
+      const c = padCode(code);
+      return c ? ICON_BASE + c + ".svg" : "";
+    }
+
+    function weatherLabel(code, fallback) {
+      const c = padCode(code);
+      return (c && WEATHER_CODES[c]) || fallback || "—";
+    }
+
+    function pickArea(areas) {
+      if (!Array.isArray(areas) || !areas.length) return null;
+      if (detailCode) {
+        const hit = areas.find((a) => a.area && String(a.area.code) === String(detailCode));
+        if (hit) return hit;
+      }
+      return areas.find((a) => Array.isArray(a.weatherCodes) && a.weatherCodes.length) || areas[0];
+    }
+
+    function indexForDay(timeDefines, targetYmd) {
+      if (!Array.isArray(timeDefines)) return -1;
+      return timeDefines.findIndex((td) => ymd(td) === targetYmd);
+    }
+
+    function addDaysYmd(baseYmd, days) {
+      const d = new Date(baseYmd + "T12:00:00+09:00");
+      d.setTime(d.getTime() + days * 86400000);
+      return ymd(d);
+    }
+
+    function extractForecast(json) {
+      const short = Array.isArray(json) ? json[0] : null;
+      const weekly = Array.isArray(json) ? json[1] : null;
+      if (!short || !Array.isArray(short.timeSeries)) {
+        throw new Error("予報JSONの形式が想定と違います");
+      }
+
+      const today = ymd(new Date());
+      const days = [0, 1, 2].map((offset) => ({
+        ymd: addDaysYmd(today, offset),
+        weatherCode: "",
+        weather: "",
+        wind: "",
+        pop: null,
+        max: null,
+        min: null,
+        areaName: ""
+      }));
+
+      short.timeSeries.forEach((block) => {
+        const area = pickArea(block.areas);
+        const defines = block.timeDefines || [];
+        if (!area) return;
+        if (area.area && area.area.name) {
+          days.forEach((day) => { if (!day.areaName) day.areaName = area.area.name; });
+        }
+
+        days.forEach((day) => {
+          const idx = indexForDay(defines, day.ymd);
+          if (idx < 0) return;
+          if (Array.isArray(area.weatherCodes) && area.weatherCodes[idx]) {
+            day.weatherCode = padCode(area.weatherCodes[idx]);
+          }
+          if (Array.isArray(area.weathers) && area.weathers[idx]) {
+            day.weather = String(area.weathers[idx]).replace(/\s+/g, "");
+          }
+          if (Array.isArray(area.winds) && area.winds[idx]) {
+            day.wind = String(area.winds[idx]).replace(/\s+/g, "");
+          }
+          if (Array.isArray(area.temps)) {
+            const hour = Number(new Intl.DateTimeFormat("en-US", {
+              timeZone: "Asia/Tokyo", hour: "numeric", hour12: false
+            }).format(new Date(defines[idx])));
+            const v = numOrNull(area.temps[idx]);
+            if (v == null) return;
+            if (hour === 0 || hour === 24) day.min = v;
+            else day.max = v;
+          }
+        });
+
+        if (Array.isArray(area.pops)) {
+          defines.forEach((td, i) => {
+            const day = days.find((d) => d.ymd === ymd(td));
+            if (!day) return;
+            const v = numOrNull(area.pops[i]);
+            if (v == null) return;
+            day.pop = day.pop == null ? v : Math.max(day.pop, v);
+          });
+        }
+      });
+
+      if (weekly && Array.isArray(weekly.timeSeries)) {
+        weekly.timeSeries.forEach((block) => {
+          const area = pickArea(block.areas);
+          const defines = block.timeDefines || [];
+          if (!area) return;
+          days.forEach((day) => {
+            const idx = indexForDay(defines, day.ymd);
+            if (idx < 0) return;
+            if (!day.weatherCode && Array.isArray(area.weatherCodes)) {
+              day.weatherCode = padCode(area.weatherCodes[idx]);
+            }
+            if (day.max == null && Array.isArray(area.tempsMax)) day.max = numOrNull(area.tempsMax[idx]);
+            if (day.min == null && Array.isArray(area.tempsMin)) day.min = numOrNull(area.tempsMin[idx]);
+            if (day.pop == null && Array.isArray(area.pops)) day.pop = numOrNull(area.pops[idx]);
+          });
+        });
+      }
+
+      if (!days[0].weatherCode) throw new Error("当日の天気コードが見つかりません");
+      return {
+        office: short.publishingOffice || "気象庁",
+        reportedAt: short.reportDatetime || "",
+        days
+      };
+    }
+
+    function setIcon(img, fallback, code, alt) {
+      const url = iconUrl(code);
+      img.alt = alt || "";
+      if (!url) {
+        img.style.display = "none";
+        if (fallback) {
+          fallback.style.display = "flex";
+          fallback.textContent = alt || "—";
+        }
+        return;
+      }
+      img.style.display = "";
+      if (fallback) fallback.style.display = "none";
+      img.onerror = function () {
+        img.style.display = "none";
+        if (fallback) {
+          fallback.style.display = "flex";
+          fallback.textContent = alt || padCode(code) || "—";
+        }
+      };
+      img.src = url;
+    }
+
+    function fmtTemp(v, withUnit) {
+      if (v == null || !Number.isFinite(Number(v))) return withUnit ? "--°" : "--";
+      return String(Math.round(Number(v))) + (withUnit ? "°" : "");
+    }
+
+    function render(model, fromCache) {
+      const today = model.days[0];
+      const tomorrow = model.days[1] || {};
+      const after = model.days[2] || {};
+      const todayLabel = weatherLabel(today.weatherCode, today.weather);
+      const hasTemp = today.max != null || today.min != null;
+
+      $("place").textContent = placeLabel || today.areaName || "天気予報";
+      $("date").textContent = formatDateLabel(new Date());
+      $("source").innerHTML = "気象庁<br>" + (fromCache ? "前回表示" : "更新 " + formatClock(new Date()));
+
+      $("today-text").textContent = todayLabel;
+      $("today-temps").classList.toggle("is-empty", !hasTemp);
+      $("today-max").innerHTML = fmtTemp(today.max != null ? today.max : today.min, false) + "<span>°</span>";
+      $("today-range").textContent = today.min != null && today.max != null
+        ? "最低 " + fmtTemp(today.min, true)
+        : today.min != null ? "最低 " + fmtTemp(today.min, true) : "";
+      $("today-pop").textContent = today.pop == null ? "--%" : Math.round(today.pop) + "%";
+      $("today-wind").textContent = today.wind || "--";
+      setIcon($("today-icon"), $("today-fallback"), today.weatherCode, todayLabel);
+
+      [
+        ["d1", tomorrow, "明日"],
+        ["d2", after, "明後日"]
+      ].forEach(([id, day, label]) => {
+        const text = weatherLabel(day.weatherCode, day.weather);
+        $(id + "-label").textContent = label;
+        $(id + "-text").textContent = text;
+        $(id + "-temp").textContent = fmtTemp(day.max, true);
+        setIcon($(id + "-icon"), $(id + "-fallback"), day.weatherCode, text || label);
+      });
+    }
+
+    function showBanner(message) {
+      const el = $("banner");
+      if (!message) {
+        el.classList.remove("show");
+        el.textContent = "";
+        return;
+      }
+      el.textContent = message;
+      el.classList.add("show");
+    }
+
+    async function fetchJson(url) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(function () { ctrl.abort(); }, CONFIG.fetchTimeoutMs);
+      try {
+        const res = await fetch(url, { cache: "no-store", signal: ctrl.signal });
+        if (!res.ok) throw new Error("気象庁API HTTP " + res.status);
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function loadForecast() {
+      const url = "https://www.jma.go.jp/bosai/forecast/data/forecast/" + officeCode + ".json";
+      const json = await fetchJson(url);
+      return extractForecast(json);
+    }
+
+    function readCache() {
+      try {
+        const cached = sessionStorage.getItem("jma-forecast-cache");
+        return cached ? JSON.parse(cached) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function writeCache(model) {
+      try { sessionStorage.setItem("jma-forecast-cache", JSON.stringify(model)); } catch (e) { /* ignore */ }
+    }
+
+    function showHardFail() {
+      $("today-text").textContent = "取得できません";
+      $("today-temps").classList.add("is-empty");
+      $("today-fallback").style.display = "flex";
+      $("today-fallback").textContent = "—";
+      $("today-icon").style.display = "none";
+      $("today-pop").textContent = "--%";
+      $("today-wind").textContent = "--";
+      showBanner("天気予報を取得できません。通信状況を確認してください。");
+    }
+
+    async function refresh() {
+      try {
+        const model = await loadForecast();
+        lastGood = model;
+        writeCache(model);
+        render(model, false);
+        showBanner("");
+      } catch (err) {
+        console.warn("[forecast]", err);
+        if (!lastGood) lastGood = readCache();
+        if (lastGood) {
+          render(lastGood, true);
+          showBanner("最新の取得に失敗したため、前回の予報を表示しています。");
+        } else {
+          showHardFail();
+        }
+      }
+    }
+
+    function makeTickerItem(code, label) {
+      const item = document.createElement("div");
+      item.className = "ticker-item";
+      const img = document.createElement("img");
+      img.src = ICON_BASE + code + ".svg";
+      img.alt = code + " " + label;
+      img.width = 80;
+      img.height = 80;
+      img.decoding = "async";
+      img.onerror = function () { img.style.visibility = "hidden"; };
+      const copy = document.createElement("div");
+      const codeEl = document.createElement("div");
+      codeEl.className = "ticker-code";
+      codeEl.textContent = code;
+      const labelEl = document.createElement("div");
+      labelEl.className = "ticker-label";
+      labelEl.textContent = label;
+      copy.appendChild(codeEl);
+      copy.appendChild(labelEl);
+      item.appendChild(img);
+      item.appendChild(copy);
+      return item;
+    }
+
+    function buildTicker() {
+      const track = $("ticker-track");
+      if (!track) return;
+      const entries = Object.entries(WEATHER_CODES);
+      const countEl = document.getElementById("ticker-count");
+      if (countEl) countEl.textContent = "全" + entries.length + "種 · 公式アイコンを左から順に表示";
+      for (let pass = 0; pass < 2; pass++) {
+        entries.forEach(function (entry) {
+          track.appendChild(makeTickerItem(entry[0], entry[1]));
+        });
+      }
+    }
+
+    $("place").textContent = placeLabel;
+    buildTicker();
+    refresh();
+    setInterval(refresh, CONFIG.refreshMs);
+  </script>
+</body>
+</html>
