@@ -184,9 +184,14 @@ export const CATEGORIES = [
       { id: "amedas_precip", name: "アメダス降水量" },
       { id: "amedas_wind", name: "アメダス風向・風速" }
     ],
-    buildUrl(area, content, { local = false } = {}) {
+    buildUrl(area, content, { local = false, pointId = "" } = {}) {
       const root = local ? this.local : this.base;
-      return `${root}index.html?prefecture=${encodeURIComponent(area)}&content=${encodeURIComponent(content)}`;
+      const params = new URLSearchParams({
+        prefecture: area,
+        content
+      });
+      if (pointId) params.set("point", pointId);
+      return `${root}index.html?${params.toString()}`;
     }
   },
   {

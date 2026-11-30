@@ -8,13 +8,15 @@ import {
   getContent,
   resolveArea
 } from "./catalog.js";
+import { AMEDAS_PLACES } from "./amedas-places.js";
 
 const $ = (id) => document.getElementById(id);
 
 const state = {
   categoryId: "amedas",
   contentId: "amedas_temp",
-  areaSlug: "tokyo"
+  areaSlug: "tokyo",
+  placeId: ""
 };
 
 function currentCategory() {
@@ -29,8 +31,50 @@ function currentArea() {
   return resolveArea(currentCategory(), state.contentId, state.areaSlug);
 }
 
-function publicUrl() {
-  return currentCategory().buildUrl(currentArea().slug, currentContent().id);
+function amedasPlaces() {
+  const area = currentArea();
+  if (area.slug === "japan") {
+    return Object.entries(AMEDAS_PLACES).flatMap(([pref, list]) => {
+      const hit = list.find((item) => item.def) || list[0];
+      return hit ? [{ ...hit, pref }] : [];
+    });
+  }
+  const key = currentContent().id === "amedas_temp"
+    ? "hasTemp"
+    : currentContent().id === "amedas_precip"
+      ? "hasPrecip"
+      : "hasWind";
+  return (AMEDAS_PLACES[area.slug] || []).filter((item) => item[key] !== false);
+}
+
+function placesForCurrent() {
+  const category = currentCategory();
+  const area = currentArea();
+  if (category.id === "amedas") {
+    return amedasPlaces().map((item) => ({
+      id: item.id,
+      label: `${item.name}（${item.id}）`,
+      name: item.name
+    }));
+  }
+  if (category.id === "wbgt") {
+    const siteId = WBGT_SITE_BY_PREF[area.slug] || "tokyo";
+    return [{
+      id: siteId,
+      label: `${WBGT_SITE_LABEL[siteId] || siteId}（${siteId}）`,
+      name: WBGT_SITE_LABEL[siteId] || siteId
+    }];
+  }
+  return [{
+    id: area.slug,
+    label: area.name,
+    name: area.name
+  }];
+}
+
+function currentPlace() {
+  const places = placesForCurrent();
+  return places.find((item) => item.id === state.placeId) || places[0] || null;
 }
 
 function ensureArea() {
@@ -38,6 +82,24 @@ function ensureArea() {
   if (!areas.some((item) => item.slug === state.areaSlug)) {
     state.areaSlug = areas[0]?.slug || "tokyo";
   }
+}
+
+function ensurePlace() {
+  const places = placesForCurrent();
+  if (!places.some((item) => item.id === state.placeId)) {
+    state.placeId = places[0]?.id || "";
+  }
+}
+
+function publicUrl() {
+  const category = currentCategory();
+  const place = currentPlace();
+  if (category.id === "amedas") {
+    return category.buildUrl(currentArea().slug, currentContent().id, {
+      pointId: place?.id || ""
+    });
+  }
+  return category.buildUrl(currentArea().slug, currentContent().id);
 }
 
 function renderCategoryNav() {
@@ -73,16 +135,29 @@ function renderSideArea() {
   `).join("");
 }
 
+function renderPlaceSelect() {
+  const places = placesForCurrent();
+  const selected = currentPlace();
+  const el = $("place-select");
+  el.innerHTML = places.map((item) => `
+    <option value="${item.id}" ${item.id === selected?.id ? "selected" : ""}>${item.label}</option>
+  `).join("");
+  el.disabled = places.length <= 1 && currentCategory().id !== "amedas";
+}
+
 function renderCrumb() {
   const category = currentCategory();
   const content = currentContent();
   const area = currentArea();
+  const place = currentPlace();
   $("area-crumb").innerHTML = `
     <span class="crumb-place">${category.name}</span>
     <span class="crumb-sep">/</span>
     <span class="crumb-place">${content.name}</span>
     <span class="crumb-sep">/</span>
-    <span class="crumb-chip is-active">${area.name}</span>
+    <span class="crumb-place">${area.name}</span>
+    <span class="crumb-sep">/</span>
+    <span class="crumb-chip is-active">${place?.label || area.name}</span>
   `;
 }
 
@@ -90,18 +165,8 @@ function renderNote() {
   const category = currentCategory();
   const content = currentContent();
   const area = currentArea();
-  let extra = "";
-  if (category.id === "wbgt") {
-    const siteId = WBGT_SITE_BY_PREF[area.slug] || "tokyo";
-    extra = `会場: ${WBGT_SITE_LABEL[siteId] || siteId}`;
-  } else if (category.id === "disaster" && content.id === "typhoon") {
-    extra = "台風は全国表示のみ";
-  } else if (category.id === "kikikuru") {
-    extra = "土砂→浸水→洪水を自動切替";
-  }
-  $("place-note").textContent = extra
-    ? `${area.name}｜${content.name}｜${extra}`
-    : `${area.name}｜${content.name}｜${category.folder}`;
+  const place = currentPlace();
+  $("place-note").textContent = `${area.name}｜${place?.label || place?.name || ""}｜${content.name}`;
   $("jma-label").textContent = category.jma;
 }
 
@@ -125,6 +190,7 @@ function syncBrowserUrl() {
   params.set("category", state.categoryId);
   params.set("content", state.contentId);
   params.set("area", state.areaSlug);
+  if (state.placeId) params.set("place", state.placeId);
   const next = `${location.pathname}?${params.toString()}`;
   if (`${location.pathname}${location.search}` !== next) {
     history.replaceState(null, "", next);
@@ -133,9 +199,11 @@ function syncBrowserUrl() {
 
 function renderAll() {
   ensureArea();
+  ensurePlace();
   renderCategoryNav();
   renderContentNav();
   renderSideArea();
+  renderPlaceSelect();
   renderCrumb();
   renderNote();
   renderUrl();
@@ -159,6 +227,7 @@ function readUrlState() {
   state.categoryId = category.id;
   state.contentId = getContent(category, params.get("content") || category.contents[0].id).id;
   state.areaSlug = resolveArea(category, state.contentId, params.get("area") || state.areaSlug).slug;
+  state.placeId = params.get("place") || params.get("point") || "";
 }
 
 function selectCategory(id) {
@@ -166,17 +235,24 @@ function selectCategory(id) {
   state.categoryId = category.id;
   state.contentId = category.contents[0].id;
   state.areaSlug = areasFor(category, state.contentId)[0]?.slug || "tokyo";
+  state.placeId = "";
   renderAll();
 }
 
 function selectContent(id) {
   state.contentId = getContent(currentCategory(), id).id;
-  state.areaSlug = resolveArea(currentCategory(), state.contentId, state.areaSlug).slug;
+  state.placeId = "";
   renderAll();
 }
 
 function selectArea(slug) {
   state.areaSlug = resolveArea(currentCategory(), state.contentId, slug).slug;
+  state.placeId = "";
+  renderAll();
+}
+
+function selectPlace(id) {
+  state.placeId = id;
   renderAll();
 }
 
@@ -193,6 +269,10 @@ $("content-nav").addEventListener("click", (event) => {
 $("side-area").addEventListener("click", (event) => {
   const btn = event.target.closest("[data-area]");
   if (btn) selectArea(btn.dataset.area);
+});
+
+$("place-select").addEventListener("change", () => {
+  selectPlace($("place-select").value);
 });
 
 $("btn-copy-url").addEventListener("click", async () => {
