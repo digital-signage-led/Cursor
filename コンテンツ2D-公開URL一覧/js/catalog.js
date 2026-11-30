@@ -212,9 +212,15 @@ export const CATEGORIES = [
       { id: "weekly_weather", name: "週間天気" },
       { id: "weekly_precip", name: "週間降水確率" }
     ],
-    buildUrl(area, content, { local = false } = {}) {
+    buildUrl(area, content, { local = false, orient = "landscape" } = {}) {
       const root = local ? this.local : this.base;
-      return `${root}index.html?region=${encodeURIComponent(area)}&content=${encodeURIComponent(content)}&v=pref571`;
+      const params = new URLSearchParams({
+        region: area,
+        content,
+        v: "pref571"
+      });
+      if (orient === "portrait") params.set("orient", "portrait");
+      return `${root}index.html?${params.toString()}`;
     }
   },
   {

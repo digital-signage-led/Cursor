@@ -18,8 +18,13 @@ const state = {
   categoryId: "amedas",
   contentId: "amedas_temp",
   areaSlug: "tokyo",
-  placeId: ""
+  placeId: "",
+  orient: "landscape"
 };
+
+function supportsOrient() {
+  return currentCategory().id === "weather";
+}
 
 function currentCategory() {
   return getCategory(state.categoryId);
@@ -126,6 +131,11 @@ function publicUrl() {
       pointId: place?.pointId || ""
     });
   }
+  if (category.id === "weather") {
+    return category.buildUrl(currentArea().slug, currentContent().id, {
+      orient: state.orient
+    });
+  }
   return category.buildUrl(currentArea().slug, currentContent().id);
 }
 
@@ -143,6 +153,20 @@ function renderContentNav() {
   $("content-nav").innerHTML = category.contents.map((item) => `
     <button type="button" class="side-link${item.id === content.id ? " is-active" : ""}" data-content="${item.id}">${item.name}</button>
   `).join("");
+}
+
+function renderOrientNav() {
+  const block = $("orient-block");
+  const show = supportsOrient();
+  block.hidden = !show;
+  if (!show) {
+    state.orient = "landscape";
+    return;
+  }
+  $("orient-nav").innerHTML = `
+    <button type="button" class="side-link${state.orient === "landscape" ? " is-active" : ""}" data-orient="landscape">横</button>
+    <button type="button" class="side-link${state.orient === "portrait" ? " is-active" : ""}" data-orient="portrait">縦</button>
+  `;
 }
 
 function renderSideArea() {
@@ -206,12 +230,16 @@ function renderCrumb() {
   const content = currentContent();
   const area = currentArea();
   const place = currentPlace();
+  const orientChip = supportsOrient()
+    ? `<span class="crumb-sep">/</span><span class="crumb-place">${state.orient === "portrait" ? "縦" : "横"}</span>`
+    : "";
   $("area-crumb").innerHTML = `
     <span class="crumb-place">${category.name}</span>
     <span class="crumb-sep">/</span>
     <span class="crumb-place">${content.name}</span>
     <span class="crumb-sep">/</span>
     <span class="crumb-place">${area.name}</span>
+    ${orientChip}
     <span class="crumb-sep">/</span>
     <span class="crumb-chip is-active">${place?.label || area.name}</span>
   `;
@@ -222,7 +250,10 @@ function renderNote() {
   const content = currentContent();
   const area = currentArea();
   const place = currentPlace();
-  $("place-note").textContent = `${area.name}｜${place?.label || place?.name || ""}｜${content.name}`;
+  const orientLabel = supportsOrient()
+    ? `｜${state.orient === "portrait" ? "縦" : "横"}`
+    : "";
+  $("place-note").textContent = `${area.name}｜${place?.label || place?.name || ""}｜${content.name}${orientLabel}`;
   $("jma-label").textContent = category.jma;
 }
 
@@ -235,6 +266,8 @@ function renderUrl() {
 function renderPreview() {
   const url = publicUrl();
   const frame = $("preview-frame");
+  const wrap = frame.parentElement;
+  wrap.classList.toggle("is-portrait", supportsOrient() && state.orient === "portrait");
   if (frame.dataset.src !== url) {
     frame.dataset.src = url;
     frame.src = url;
@@ -247,6 +280,7 @@ function syncBrowserUrl() {
   params.set("content", state.contentId);
   params.set("area", state.areaSlug);
   if (state.placeId) params.set("place", state.placeId);
+  if (supportsOrient() && state.orient === "portrait") params.set("orient", "portrait");
   const next = `${location.pathname}?${params.toString()}`;
   if (`${location.pathname}${location.search}` !== next) {
     history.replaceState(null, "", next);
@@ -256,8 +290,10 @@ function syncBrowserUrl() {
 function renderAll() {
   ensureArea();
   ensurePlace();
+  if (!supportsOrient()) state.orient = "landscape";
   renderCategoryNav();
   renderContentNav();
+  renderOrientNav();
   renderSideArea();
   renderPlaceBoard();
   renderCrumb();
@@ -284,6 +320,8 @@ function readUrlState() {
   state.contentId = getContent(category, params.get("content") || category.contents[0].id).id;
   state.areaSlug = resolveArea(category, state.contentId, params.get("area") || state.areaSlug).slug;
   state.placeId = params.get("place") || params.get("city") || params.get("point") || "";
+  const orient = params.get("orient") || "";
+  state.orient = orient === "portrait" || orient === "vertical" || orient === "tate" ? "portrait" : "landscape";
 }
 
 function selectCategory(id) {
@@ -292,6 +330,12 @@ function selectCategory(id) {
   state.contentId = category.contents[0].id;
   state.areaSlug = areasFor(category, state.contentId)[0]?.slug || "tokyo";
   state.placeId = "";
+  if (category.id !== "weather") state.orient = "landscape";
+  renderAll();
+}
+
+function selectOrient(orient) {
+  state.orient = orient === "portrait" ? "portrait" : "landscape";
   renderAll();
 }
 
@@ -320,6 +364,11 @@ $("category-nav").addEventListener("click", (event) => {
 $("content-nav").addEventListener("click", (event) => {
   const btn = event.target.closest("[data-content]");
   if (btn) selectContent(btn.dataset.content);
+});
+
+$("orient-nav").addEventListener("click", (event) => {
+  const btn = event.target.closest("[data-orient]");
+  if (btn) selectOrient(btn.dataset.orient);
 });
 
 $("side-area").addEventListener("click", (event) => {
