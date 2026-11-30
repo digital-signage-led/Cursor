@@ -9,8 +9,10 @@ import {
   resolveArea
 } from "./catalog.js";
 import { AMEDAS_PLACES } from "./amedas-places.js";
+import { JMA_MUNICIPALITIES } from "./jma-municipalities.js";
 
 const $ = (id) => document.getElementById(id);
+const GOJUON_ORDER = ["あ", "か", "さ", "た", "な", "は", "ま", "や", "ら", "わ", "他"];
 
 const state = {
   categoryId: "amedas",
@@ -31,30 +33,54 @@ function currentArea() {
   return resolveArea(currentCategory(), state.contentId, state.areaSlug);
 }
 
-function amedasPlaces() {
-  const area = currentArea();
-  if (area.slug === "japan") {
-    return Object.entries(AMEDAS_PLACES).flatMap(([pref, list]) => {
-      const hit = list.find((item) => item.def) || list[0];
-      return hit ? [{ ...hit, pref }] : [];
-    });
+function municipalitiesForPref(slug) {
+  return JMA_MUNICIPALITIES.filter((item) => item.prefecture === slug);
+}
+
+function municipalitiesByGojuon(slug) {
+  const list = municipalitiesForPref(slug);
+  const groups = new Map(GOJUON_ORDER.map((key) => [key, []]));
+  for (const item of list) {
+    const key = groups.has(item.gojuon) ? item.gojuon : "他";
+    groups.get(key).push(item);
   }
-  const key = currentContent().id === "amedas_temp"
-    ? "hasTemp"
-    : currentContent().id === "amedas_precip"
-      ? "hasPrecip"
-      : "hasWind";
-  return (AMEDAS_PLACES[area.slug] || []).filter((item) => item[key] !== false);
+  return GOJUON_ORDER
+    .map((key) => ({ key, items: groups.get(key) }))
+    .filter((group) => group.items.length);
+}
+
+function defaultMunicipality(slug) {
+  const list = municipalitiesForPref(slug);
+  if (!list.length) return null;
+  return list.find((item) => /市$/.test(item.name)) || list[0];
+}
+
+function japanRepresentativePlaces() {
+  return Object.keys(AMEDAS_PLACES).flatMap((pref) => {
+    const muni = defaultMunicipality(pref);
+    if (!muni) return [];
+    return [{
+      id: muni.id,
+      label: muni.name,
+      name: muni.name,
+      cityId: muni.id,
+      pointId: muni.stationId,
+      pref
+    }];
+  });
 }
 
 function placesForCurrent() {
   const category = currentCategory();
   const area = currentArea();
   if (category.id === "amedas") {
-    return amedasPlaces().map((item) => ({
+    if (area.slug === "japan") return japanRepresentativePlaces();
+    return municipalitiesForPref(area.slug).map((item) => ({
       id: item.id,
-      label: `${item.name}（${item.id}）`,
-      name: item.name
+      label: item.name,
+      name: item.name,
+      cityId: item.id,
+      pointId: item.stationId
     }));
   }
   if (category.id === "wbgt") {
@@ -96,7 +122,8 @@ function publicUrl() {
   const place = currentPlace();
   if (category.id === "amedas") {
     return category.buildUrl(currentArea().slug, currentContent().id, {
-      pointId: place?.id || ""
+      cityId: place?.cityId || "",
+      pointId: place?.pointId || ""
     });
   }
   return category.buildUrl(currentArea().slug, currentContent().id);
@@ -136,11 +163,42 @@ function renderSideArea() {
 }
 
 function renderPlaceBoard() {
-  const places = placesForCurrent();
+  const category = currentCategory();
+  const area = currentArea();
   const selected = currentPlace();
-  $("place-board").innerHTML = places.map((item) => `
-    <button type="button" class="place-link${item.id === selected?.id ? " is-active" : ""}" data-place="${item.id}">${item.label}</button>
-  `).join("");
+  const placeLabel = $("place-label");
+
+  if (category.id === "amedas" && area.slug !== "japan") {
+    if (placeLabel) placeLabel.textContent = "地名（市町村）";
+    const groups = municipalitiesByGojuon(area.slug);
+    if (!groups.length) {
+      $("place-board").innerHTML = `<span class="place-empty">市町村がありません</span>`;
+      return;
+    }
+    $("place-board").innerHTML = groups.map((group) => `
+      <div class="place-row">
+        <div class="place-gojuon">[${group.key}行]</div>
+        <div class="place-links">
+          ${group.items.map((city) => `
+            <button type="button" class="place-link${city.id === selected?.id ? " is-active" : ""}" data-place="${city.id}">${city.name}</button>
+          `).join("")}
+        </div>
+      </div>
+    `).join("");
+    return;
+  }
+
+  if (placeLabel) {
+    placeLabel.textContent = category.id === "amedas" ? "地名（代表市町村）" : "地名";
+  }
+  const places = placesForCurrent();
+  $("place-board").innerHTML = `
+    <div class="place-links">
+      ${places.map((item) => `
+        <button type="button" class="place-link${item.id === selected?.id ? " is-active" : ""}" data-place="${item.id}">${item.label}</button>
+      `).join("")}
+    </div>
+  `;
 }
 
 function renderCrumb() {
@@ -225,7 +283,7 @@ function readUrlState() {
   state.categoryId = category.id;
   state.contentId = getContent(category, params.get("content") || category.contents[0].id).id;
   state.areaSlug = resolveArea(category, state.contentId, params.get("area") || state.areaSlug).slug;
-  state.placeId = params.get("place") || params.get("point") || "";
+  state.placeId = params.get("place") || params.get("city") || params.get("point") || "";
 }
 
 function selectCategory(id) {
