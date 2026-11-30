@@ -6,57 +6,74 @@
   <title>コンテンツ2D 統合管理（気象庁ベース）</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/hub-admin.css?v=20261201a">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/hub-admin.css?v=20261201b">
 </head>
 <body class="hub">
   <div class="hub-app">
-    <header class="hub-bar">
-      <h1>コンテンツ2D 統合管理</h1>
-      <label class="bar-field">カテゴリ
-        <select id="category-select"></select>
-      </label>
-      <label class="bar-field">コンテンツ
-        <select id="content-select"></select>
-      </label>
-      <label class="bar-field">地域
-        <select id="area-select"></select>
-      </label>
-      <div class="hub-actions">
-        <button type="button" id="btn-open" class="ghost">本番URLを開く</button>
-        <button type="button" id="btn-native-admin" class="ghost">各管理画面</button>
-        <a class="ghost" id="btn-list" href="./index.html" style="display:inline-flex;align-items:center;text-decoration:none;padding:8px 12px;border-radius:8px;background:#243247;color:#fff;font-weight:700;">URL一覧</a>
+    <header class="hub-top">
+      <div class="hub-brand">
+        <span class="hub-logo" aria-hidden="true"></span>
+        <h1>コンテンツ2D 統合管理</h1>
+      </div>
+      <div class="hub-search">
+        <span class="hub-search-label">公開URL</span>
+        <code id="public-url"></code>
+        <button type="button" id="btn-copy-url" class="btn-text">コピー</button>
+      </div>
+      <div class="hub-top-actions">
+        <button type="button" id="btn-open" class="btn-ghost">本番URLを開く</button>
+        <button type="button" id="btn-native-admin" class="btn-ghost">各管理画面</button>
+        <a class="btn-ghost" id="btn-list" href="./index.html">URL一覧</a>
       </div>
     </header>
 
-    <div class="hub-note">
-      <span>データ基盤: <strong id="jma-label">気象庁</strong></span>
-      <span>公開URLは各プロジェクトの本番パスのまま（変更しません）</span>
-      <span>プレビュー: 本番 GitHub Pages を表示</span>
-    </div>
+    <aside class="hub-side" aria-label="カテゴリ">
+      <div class="side-title">カテゴリ</div>
+      <nav class="side-nav" id="category-nav"></nav>
+      <div class="side-meta">
+        <div class="side-meta-label">データ基盤</div>
+        <div class="side-meta-value" id="jma-label">気象庁</div>
+        <p class="side-note">公開URLは各プロジェクトの本番パスのままです。</p>
+      </div>
+    </aside>
 
-    <div class="hub-url">
-      <span class="hub-url-label">公開URL</span>
-      <code id="public-url"></code>
-      <button type="button" id="btn-copy-url" class="ghost">URLをコピー</button>
-    </div>
-
-    <div class="hub-workspace">
-      <section class="hub-areas" aria-label="地域選択">
-        <div class="area-crumb" id="area-crumb"></div>
-        <div class="area-board" id="area-board"></div>
-        <div class="place-board">
-          <div class="place-label">選択内容</div>
-          <div class="place-note" id="place-note"></div>
+    <main class="hub-main">
+      <div class="main-head">
+        <h2 id="main-title">観測情報（アメダス）</h2>
+        <div class="main-filters">
+          <label class="filter">コンテンツ
+            <select id="content-select"></select>
+          </label>
+          <label class="filter">地域
+            <select id="area-select"></select>
+          </label>
+          <select id="category-select" hidden></select>
         </div>
-      </section>
-      <section class="hub-preview" aria-label="プレビュー">
-        <div class="preview-caption">プレビュー</div>
-        <iframe id="preview-frame" title="サイネージプレビュー" loading="lazy"></iframe>
-      </section>
-    </div>
+      </div>
+
+      <div class="main-crumb" id="area-crumb"></div>
+
+      <div class="main-grid">
+        <section class="panel panel-areas" aria-label="地域選択">
+          <div class="panel-title">地域・コンテンツ</div>
+          <div class="area-board" id="area-board"></div>
+          <div class="place-board">
+            <div class="place-label">選択内容</div>
+            <div class="place-note" id="place-note"></div>
+          </div>
+        </section>
+
+        <section class="panel panel-preview" aria-label="プレビュー">
+          <div class="panel-title">プレビュー</div>
+          <div class="preview-frame-wrap">
+            <iframe id="preview-frame" title="サイネージプレビュー" loading="lazy"></iframe>
+          </div>
+        </section>
+      </div>
+    </main>
   </div>
   <div id="toast" hidden></div>
-  <script type="module" src="js/hub-admin.js"></script>
+  <script type="module" src="js/hub-admin.js?v=20261201b"></script>
 </body>
 </html>

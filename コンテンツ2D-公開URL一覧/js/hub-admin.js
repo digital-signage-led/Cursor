@@ -40,6 +40,14 @@ function fillSelect(el, items, getValue, getLabel, selected) {
   }).join("");
 }
 
+function renderCategoryNav() {
+  const category = currentCategory();
+  $("category-nav").innerHTML = CATEGORIES.map((item) => `
+    <button type="button" class="side-link${item.id === category.id ? " is-active" : ""}" data-category="${item.id}">${item.name}</button>
+  `).join("");
+  if ($("main-title")) $("main-title").textContent = category.name;
+}
+
 function syncSelects() {
   const category = currentCategory();
   fillSelect($("category-select"), CATEGORIES, (c) => c.id, (c) => c.name, category.id);
@@ -49,6 +57,7 @@ function syncSelects() {
     state.areaSlug = areas[0]?.slug || "tokyo";
   }
   fillSelect($("area-select"), areas, (a) => a.slug, (a) => a.name, currentArea().slug);
+  renderCategoryNav();
 }
 
 function renderCrumb() {
@@ -195,6 +204,12 @@ function selectArea(slug) {
 $("category-select").addEventListener("change", () => selectCategory($("category-select").value));
 $("content-select").addEventListener("change", () => selectContent($("content-select").value));
 $("area-select").addEventListener("change", () => selectArea($("area-select").value));
+
+$("category-nav").addEventListener("click", (event) => {
+  const btn = event.target.closest("[data-category]");
+  if (!btn) return;
+  selectCategory(btn.dataset.category);
+});
 
 $("area-board").addEventListener("click", (event) => {
   const contentBtn = event.target.closest("[data-content]");
