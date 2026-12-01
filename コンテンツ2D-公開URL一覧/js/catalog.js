@@ -217,7 +217,7 @@ export const CATEGORIES = [
       const params = new URLSearchParams({
         region: area,
         content,
-        v: "pref571"
+        v: "pref575"
       });
       if (orient === "portrait") params.set("orient", "portrait");
       return `${root}index.html?${params.toString()}`;
